@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph DEV["開發與維護"]
+    C["Claude / 你<br/>修改程式"] -->|git push| GH[("GitHub<br/>m9015003/student-track")]
+  end
+  GH -->|GitHub Actions 自動部署| W
+  subgraph CF["Cloudflare"]
+    W["Cloudflare Worker（Python）"]
+    subgraph W_IN[" "]
+      A["靜態檔案 public/<br/>HTML・CSS・JavaScript（前端）"]
+      F["FastAPI 後端<br/>src/worker.py ・ /api/*"]
+    end
+    W --- A
+    W --- F
+    F -->|SQL| D1[("D1 資料庫<br/>migrations/*.sql")]
+  end
+  B1["老師的瀏覽器"] -->|HTTPS| W
+  B2["學生的瀏覽器 / 手機"] -->|HTTPS| W

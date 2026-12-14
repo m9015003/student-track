@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  actor T as 老師
+  actor S as 學生
+  participant FE as 前端網頁
+  participant API as FastAPI 後端
+  participant DB as D1 資料庫
+  T->>FE: 選班級、選日期
+  FE->>API: GET /api/classes/{id}/attendance?date=…
+  API->>API: 檢查 Cookie：必須是老師
+  API->>DB: 查班上學生 + 當天點名紀錄
+  DB-->>API: 名單
+  API-->>FE: 名單（未點名者預設出席）
+  T->>FE: 標記出席 / 遲到 / 缺席 / 請假，按儲存
+  FE->>API: PUT /api/classes/{id}/attendance
+  API->>DB: 寫入 attendance（同一天重複儲存會覆蓋）
+  API-->>FE: 儲存成功
+  Note over S,DB: 之後學生登入查看
+  S->>FE: 打開「我的紀錄」
+  FE->>API: GET /api/my/classes
+  API->>DB: 只查這位學生自己的紀錄
+  API-->>FE: 出缺勤 + 作業繳交狀況

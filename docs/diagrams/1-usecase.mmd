@@ -1,0 +1,31 @@
+flowchart LR
+  T(["👩‍🏫 老師"])
+  S(["🧑‍🎓 學生"])
+  subgraph SYS["student-track 系統"]
+    direction TB
+    subgraph TO["老師專用"]
+      direction TB
+      UC0(["首次設定老師帳號"])
+      UC3(["管理班級<br/>新增・改名・刪除"])
+      UC4(["管理班上學生<br/>建立帳號・加入・移出・重設密碼"])
+      UC5(["點名<br/>出席・遲到・缺席・請假"])
+      UC6(["查看出缺勤統計"])
+      UC7(["管理作業<br/>新增・修改・刪除"])
+      UC8(["登記作業繳交<br/>已繳交・遲交・未繳交"])
+      UC9(["新增其他老師帳號"])
+    end
+    subgraph SH["共用"]
+      direction TB
+      UC1(["登入 / 登出"])
+      UC2(["修改自己的密碼"])
+    end
+    subgraph SO["學生專用（只看得到自己的）"]
+      direction TB
+      UC10(["查看自己的出缺勤紀錄"])
+      UC11(["查看自己的作業繳交狀況"])
+    end
+  end
+  T --> TO
+  T --> SH
+  S --> SH
+  S --> SO

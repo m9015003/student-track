@@ -1,0 +1,55 @@
+classDiagram
+  direction LR
+  class User {
+    +int id
+    +string username
+    +string name
+    +string role  「teacher / student」
+    +string password_hash
+    +datetime created_at
+  }
+  class Session {
+    +string token
+    +int user_id
+    +datetime expires_at
+  }
+  class Class {
+    +int id
+    +string name
+    +string description
+    +datetime created_at
+  }
+  class Enrollment {
+    +int class_id
+    +int student_id
+  }
+  class Attendance {
+    +int class_id
+    +int student_id
+    +date date
+    +string status 「present / late / absent / leave」
+    +string note
+  }
+  class Assignment {
+    +int id
+    +int class_id
+    +string title
+    +string description
+    +date due_date
+    +datetime created_at
+  }
+  class Submission {
+    +int assignment_id
+    +int student_id
+    +string status 「submitted / late / missing」
+    +string note
+    +datetime updated_at
+  }
+  User "1" -- "0..*" Session : 登入後擁有
+  Class "1" -- "0..*" Enrollment
+  User "1" -- "0..*" Enrollment : 學生加入班級
+  Class "1" -- "0..*" Attendance
+  User "1" -- "0..*" Attendance : 學生的點名紀錄
+  Class "1" -- "0..*" Assignment : 班級的作業
+  Assignment "1" -- "0..*" Submission
+  User "1" -- "0..*" Submission : 學生的繳交狀況
