@@ -34,7 +34,10 @@ SubmissionStatus = Literal["submitted", "late", "missing"]
 # Environment helpers
 # --------------------------------------------------------------------------
 
-def get_db(request: Request):
+# Every route and dependency must be `async def`: FastAPI runs plain `def`
+# functions in a thread, and Cloudflare Python Workers cannot start threads.
+# tests/test_api.py::test_all_routes_and_dependencies_are_async checks this.
+async def get_db(request: Request):
     env = request.scope.get("env")
     if env is not None:
         return D1Database(env.DB)

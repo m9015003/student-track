@@ -262,3 +262,24 @@ def test_student_sees_only_own_records(teacher):
 
 def test_teacher_cannot_use_student_routes(teacher):
     assert teacher.get("/api/my/classes").status_code == 403
+
+
+# --- Cloudflare runtime constraint ----------------------------------------
+
+def test_all_routes_and_dependencies_are_async():
+    """Cloudflare Python Workers cannot start threads, and FastAPI runs every
+    plain `def` route or dependency in a thread. So all of them must be async."""
+    import inspect
+
+    from fastapi.routing import APIRoute
+
+    def walk(dependant, where):
+        for dep in dependant.dependencies:
+            if dep.call is not None:
+                assert inspect.iscoroutinefunction(dep.call), f"{dep.call.__name__} (used by {where}) must be async"
+            walk(dep, where)
+
+    for route in worker.app.routes:
+        if isinstance(route, APIRoute):
+            assert inspect.iscoroutinefunction(route.endpoint), f"{route.path} must be async"
+            walk(route.dependant, route.path)
