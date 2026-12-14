@@ -38,3 +38,9 @@ Source: [diagrams/5-seq-attendance.mmd](diagrams/5-seq-attendance.mmd)
 
 Source: [diagrams/6-seq-student-view.mmd](diagrams/6-seq-student-view.mmd)
 
+## 7. Sequence diagram: student marks homework as submitted
+
+![7. Sequence diagram: student marks homework as submitted](diagrams/7-seq-student-submit.png)
+
+Source: [diagrams/7-seq-student-submit.mmd](diagrams/7-seq-student-submit.mmd)
+

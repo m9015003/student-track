@@ -12,7 +12,7 @@ flowchart LR
       UC5(["Take attendance<br/>present / late / absent / leave"])
       UC6(["View attendance summary"])
       UC7(["Manage assignments<br/>create / edit / delete"])
-      UC8(["Record homework status<br/>submitted / late / missing"])
+      UC8(["Set or correct homework status<br/>submitted / late / missing"])
       UC9(["Add other teacher accounts"])
     end
     subgraph SH["Shared"]
@@ -24,6 +24,7 @@ flowchart LR
       direction TB
       UC10(["View own attendance"])
       UC11(["View own homework status"])
+      UC12(["Mark own homework as submitted<br/>(late if after due date)"])
     end
   end
   T --> TO

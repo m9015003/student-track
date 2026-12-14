@@ -1,0 +1,16 @@
+%%{init: {"sequence": {"actorMargin": 230, "width": 200, "noteWidth": 260, "messageMargin": 45, "noteMargin": 15, "wrap": false}}}%%
+sequenceDiagram
+  actor S as Student
+  participant FE as Web page
+  participant API as FastAPI backend
+  participant DB as D1 database
+  S->>FE: Click "I submitted it" on an assignment
+  FE->>API: PUT /api/my/assignments/{id}/submission
+  Note right of API: Check cookie: student is in this class
+  API->>DB: Read assignment due date
+  DB-->>API: Due date
+  Note right of API: After due date: status = late
+  API->>DB: Upsert submission (updated_by = student)
+  API-->>FE: Saved
+  FE-->>S: Show new status
+  Note over S,DB: The teacher can still change the status later

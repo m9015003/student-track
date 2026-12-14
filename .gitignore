@@ -5,3 +5,4 @@ python_modules/
 node_modules/
 .wrangler/
 .dev.vars
+local.db

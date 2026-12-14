@@ -44,6 +44,7 @@ classDiagram
     +int student_id
     +string status = submitted / late / missing
     +string note
+    +string updated_by = teacher / student
     +datetime updated_at
   }
   User "1" -- "0..*" Session

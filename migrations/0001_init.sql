@@ -52,12 +52,15 @@ CREATE TABLE assignments (
 CREATE INDEX idx_assignments_class ON assignments(class_id);
 
 -- status: submitted, late, missing
--- No row means the teacher has not marked it yet (shown as "missing").
+-- Teachers can set any status. Students can mark their own work as submitted
+-- (stored as "late" after the due date) or undo that.
+-- No row means nobody has marked it yet (shown as "missing").
 CREATE TABLE submissions (
   assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
   student_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   status        TEXT NOT NULL CHECK (status IN ('submitted', 'late', 'missing')),
   note          TEXT NOT NULL DEFAULT '',
+  updated_by    TEXT NOT NULL DEFAULT 'teacher' CHECK (updated_by IN ('teacher', 'student')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (assignment_id, student_id)
 );
