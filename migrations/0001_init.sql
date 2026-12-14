@@ -30,7 +30,7 @@ CREATE TABLE enrollments (
 );
 CREATE INDEX idx_enrollments_student ON enrollments(student_id);
 
--- status: present 出席, late 遲到, absent 缺席, leave 請假
+-- status: present, late, absent, leave
 CREATE TABLE attendance (
   class_id   INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
   student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -51,8 +51,8 @@ CREATE TABLE assignments (
 );
 CREATE INDEX idx_assignments_class ON assignments(class_id);
 
--- status: submitted 已繳交, late 遲交, missing 未繳交
--- No row means the teacher has not marked it yet (shown as 未繳交).
+-- status: submitted, late, missing
+-- No row means the teacher has not marked it yet (shown as "missing").
 CREATE TABLE submissions (
   assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
   student_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

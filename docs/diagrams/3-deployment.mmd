@@ -1,17 +1,25 @@
-flowchart TB
-  subgraph DEV["開發與維護"]
-    C["Claude / 你<br/>修改程式"] -->|git push| GH[("GitHub<br/>m9015003/student-track")]
+%%{init: {"flowchart": {"nodeSpacing": 50, "rankSpacing": 70}}}%%
+flowchart LR
+  subgraph DEV["Development"]
+    direction LR
+    C["Claude / you<br/>edit code"] --> GH[("GitHub repo<br/>m9015003/student-track")]
+    GH --> GA["GitHub Actions<br/>auto deploy"]
   end
-  GH -->|GitHub Actions 自動部署| W
+  subgraph USERS["Users (HTTPS)"]
+    direction LR
+    B1["Teacher's browser"]
+    B2["Student's browser / phone"]
+  end
   subgraph CF["Cloudflare"]
-    W["Cloudflare Worker（Python）"]
-    subgraph W_IN[" "]
-      A["靜態檔案 public/<br/>HTML・CSS・JavaScript（前端）"]
-      F["FastAPI 後端<br/>src/worker.py ・ /api/*"]
-    end
-    W --- A
-    W --- F
-    F -->|SQL| D1[("D1 資料庫<br/>migrations/*.sql")]
+    direction LR
+    W["Cloudflare Worker<br/>(Python)"]
+    A["Static files: public/<br/>HTML, CSS, JavaScript"]
+    F["FastAPI backend<br/>src/worker.py, /api/*"]
+    D1[("D1 database<br/>migrations/*.sql")]
+    W --> A
+    W --> F
+    F --> D1
   end
-  B1["老師的瀏覽器"] -->|HTTPS| W
-  B2["學生的瀏覽器 / 手機"] -->|HTTPS| W
+  GA --> W
+  B1 --> W
+  B2 --> W

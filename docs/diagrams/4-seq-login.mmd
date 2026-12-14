@@ -1,19 +1,19 @@
+%%{init: {"sequence": {"actorMargin": 230, "width": 200, "noteWidth": 260, "messageMargin": 45, "noteMargin": 15, "wrap": false}}}%%
 sequenceDiagram
-  autonumber
-  actor U as 使用者（老師或學生）
-  participant FE as 前端網頁
-  participant API as FastAPI 後端
-  participant DB as D1 資料庫
-  U->>FE: 輸入帳號、密碼
+  actor U as User (teacher or student)
+  participant FE as Web page
+  participant API as FastAPI backend
+  participant DB as D1 database
+  U->>FE: Enter username and password
   FE->>API: POST /api/login
-  API->>DB: 依帳號查詢 users
-  DB-->>API: 使用者資料（含密碼雜湊）
-  API->>API: PBKDF2 驗證密碼
-  alt 密碼正確
-    API->>DB: 新增 sessions（隨機 token，14 天到期）
-    API-->>FE: 200 + HttpOnly Cookie
-    FE-->>U: 老師 → 班級管理頁<br/>學生 → 我的紀錄頁
-  else 密碼錯誤
-    API-->>FE: 401
-    FE-->>U: 顯示「帳號或密碼錯誤」
+  API->>DB: Find user by username
+  DB-->>API: User row with password hash
+  Note right of API: Verify password (PBKDF2)
+  alt Password correct
+    API->>DB: Insert session (random token, 14 days)
+    API-->>FE: 200 OK + HttpOnly cookie
+    FE-->>U: Teacher: class list. Student: my records
+  else Password wrong
+    API-->>FE: 401 Unauthorized
+    FE-->>U: Show "Wrong username or password"
   end

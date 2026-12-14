@@ -1,0 +1,13 @@
+%%{init: {"sequence": {"actorMargin": 230, "width": 200, "noteWidth": 260, "messageMargin": 45, "noteMargin": 15, "wrap": false}}}%%
+sequenceDiagram
+  actor S as Student
+  participant FE as Web page
+  participant API as FastAPI backend
+  participant DB as D1 database
+  S->>FE: Open "My records"
+  FE->>API: GET /api/my/classes
+  Note right of API: Check cookie: must be this student
+  API->>DB: Only this student's classes, attendance, homework
+  DB-->>API: Rows
+  API-->>FE: Attendance + homework status
+  FE-->>S: Show records by class

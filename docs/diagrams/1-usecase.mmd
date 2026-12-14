@@ -1,28 +1,29 @@
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
-  T(["👩‍🏫 老師"])
-  S(["🧑‍🎓 學生"])
-  subgraph SYS["student-track 系統"]
+  T(["👩‍🏫 Teacher"])
+  S(["🧑‍🎓 Student"])
+  subgraph SYS["student-track system"]
     direction TB
-    subgraph TO["老師專用"]
+    subgraph TO["Teacher only"]
       direction TB
-      UC0(["首次設定老師帳號"])
-      UC3(["管理班級<br/>新增・改名・刪除"])
-      UC4(["管理班上學生<br/>建立帳號・加入・移出・重設密碼"])
-      UC5(["點名<br/>出席・遲到・缺席・請假"])
-      UC6(["查看出缺勤統計"])
-      UC7(["管理作業<br/>新增・修改・刪除"])
-      UC8(["登記作業繳交<br/>已繳交・遲交・未繳交"])
-      UC9(["新增其他老師帳號"])
+      UC0(["First-time setup of teacher account"])
+      UC3(["Manage classes<br/>create / rename / delete"])
+      UC4(["Manage students in a class<br/>create account / add / remove / reset password"])
+      UC5(["Take attendance<br/>present / late / absent / leave"])
+      UC6(["View attendance summary"])
+      UC7(["Manage assignments<br/>create / edit / delete"])
+      UC8(["Record homework status<br/>submitted / late / missing"])
+      UC9(["Add other teacher accounts"])
     end
-    subgraph SH["共用"]
+    subgraph SH["Shared"]
       direction TB
-      UC1(["登入 / 登出"])
-      UC2(["修改自己的密碼"])
+      UC1(["Log in / log out"])
+      UC2(["Change own password"])
     end
-    subgraph SO["學生專用（只看得到自己的）"]
+    subgraph SO["Student only (own records)"]
       direction TB
-      UC10(["查看自己的出缺勤紀錄"])
-      UC11(["查看自己的作業繳交狀況"])
+      UC10(["View own attendance"])
+      UC11(["View own homework status"])
     end
   end
   T --> TO

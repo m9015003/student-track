@@ -1,35 +1,36 @@
-# student-track UML 圖
+# student-track UML diagrams
 
-圖的原始檔在 `docs/diagrams/*.mmd`（Mermaid 格式），修改設計時請一起更新。
+Diagram sources are in `docs/diagrams/*.mmd` (Mermaid). Update them when the design changes; PNG copies are next to them.
 
-## 1. 使用案例圖：誰能做什麼
+## 1. Use case diagram: who can do what
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart LR
-  T(["👩‍🏫 老師"])
-  S(["🧑‍🎓 學生"])
-  subgraph SYS["student-track 系統"]
+  T(["👩‍🏫 Teacher"])
+  S(["🧑‍🎓 Student"])
+  subgraph SYS["student-track system"]
     direction TB
-    subgraph TO["老師專用"]
+    subgraph TO["Teacher only"]
       direction TB
-      UC0(["首次設定老師帳號"])
-      UC3(["管理班級<br/>新增・改名・刪除"])
-      UC4(["管理班上學生<br/>建立帳號・加入・移出・重設密碼"])
-      UC5(["點名<br/>出席・遲到・缺席・請假"])
-      UC6(["查看出缺勤統計"])
-      UC7(["管理作業<br/>新增・修改・刪除"])
-      UC8(["登記作業繳交<br/>已繳交・遲交・未繳交"])
-      UC9(["新增其他老師帳號"])
+      UC0(["First-time setup of teacher account"])
+      UC3(["Manage classes<br/>create / rename / delete"])
+      UC4(["Manage students in a class<br/>create account / add / remove / reset password"])
+      UC5(["Take attendance<br/>present / late / absent / leave"])
+      UC6(["View attendance summary"])
+      UC7(["Manage assignments<br/>create / edit / delete"])
+      UC8(["Record homework status<br/>submitted / late / missing"])
+      UC9(["Add other teacher accounts"])
     end
-    subgraph SH["共用"]
+    subgraph SH["Shared"]
       direction TB
-      UC1(["登入 / 登出"])
-      UC2(["修改自己的密碼"])
+      UC1(["Log in / log out"])
+      UC2(["Change own password"])
     end
-    subgraph SO["學生專用（只看得到自己的）"]
+    subgraph SO["Student only (own records)"]
       direction TB
-      UC10(["查看自己的出缺勤紀錄"])
-      UC11(["查看自己的作業繳交狀況"])
+      UC10(["View own attendance"])
+      UC11(["View own homework status"])
     end
   end
   T --> TO
@@ -38,16 +39,17 @@ flowchart LR
   S --> SO
 ```
 
-## 2. 類別圖：資料模型（對應 D1 資料表）
+## 2. Class diagram: data model (D1 tables)
 
 ```mermaid
+%%{init: {"class": {"nodeSpacing": 80, "rankSpacing": 100}}}%%
 classDiagram
   direction LR
   class User {
     +int id
     +string username
     +string name
-    +string role  「teacher / student」
+    +string role = teacher / student
     +string password_hash
     +datetime created_at
   }
@@ -70,7 +72,7 @@ classDiagram
     +int class_id
     +int student_id
     +date date
-    +string status 「present / late / absent / leave」
+    +string status = present / late / absent / leave
     +string note
   }
   class Assignment {
@@ -84,90 +86,110 @@ classDiagram
   class Submission {
     +int assignment_id
     +int student_id
-    +string status 「submitted / late / missing」
+    +string status = submitted / late / missing
     +string note
     +datetime updated_at
   }
-  User "1" -- "0..*" Session : 登入後擁有
+  User "1" -- "0..*" Session
+  User "1" -- "0..*" Enrollment
   Class "1" -- "0..*" Enrollment
-  User "1" -- "0..*" Enrollment : 學生加入班級
   Class "1" -- "0..*" Attendance
-  User "1" -- "0..*" Attendance : 學生的點名紀錄
-  Class "1" -- "0..*" Assignment : 班級的作業
+  User "1" -- "0..*" Attendance
+  Class "1" -- "0..*" Assignment
   Assignment "1" -- "0..*" Submission
-  User "1" -- "0..*" Submission : 學生的繳交狀況
+  User "1" -- "0..*" Submission
 ```
 
-## 3. 部署圖：程式放在哪裡
+## 3. Deployment diagram: where each part runs
 
 ```mermaid
-flowchart TB
-  subgraph DEV["開發與維護"]
-    C["Claude / 你<br/>修改程式"] -->|git push| GH[("GitHub<br/>m9015003/student-track")]
+%%{init: {"flowchart": {"nodeSpacing": 50, "rankSpacing": 70}}}%%
+flowchart LR
+  subgraph DEV["Development"]
+    direction LR
+    C["Claude / you<br/>edit code"] --> GH[("GitHub repo<br/>m9015003/student-track")]
+    GH --> GA["GitHub Actions<br/>auto deploy"]
   end
-  GH -->|GitHub Actions 自動部署| W
+  subgraph USERS["Users (HTTPS)"]
+    direction LR
+    B1["Teacher's browser"]
+    B2["Student's browser / phone"]
+  end
   subgraph CF["Cloudflare"]
-    W["Cloudflare Worker（Python）"]
-    subgraph W_IN[" "]
-      A["靜態檔案 public/<br/>HTML・CSS・JavaScript（前端）"]
-      F["FastAPI 後端<br/>src/worker.py ・ /api/*"]
-    end
-    W --- A
-    W --- F
-    F -->|SQL| D1[("D1 資料庫<br/>migrations/*.sql")]
+    direction LR
+    W["Cloudflare Worker<br/>(Python)"]
+    A["Static files: public/<br/>HTML, CSS, JavaScript"]
+    F["FastAPI backend<br/>src/worker.py, /api/*"]
+    D1[("D1 database<br/>migrations/*.sql")]
+    W --> A
+    W --> F
+    F --> D1
   end
-  B1["老師的瀏覽器"] -->|HTTPS| W
-  B2["學生的瀏覽器 / 手機"] -->|HTTPS| W
+  GA --> W
+  B1 --> W
+  B2 --> W
 ```
 
-## 4. 循序圖：登入流程
+## 4. Sequence diagram: log in
 
 ```mermaid
+%%{init: {"sequence": {"actorMargin": 230, "width": 200, "noteWidth": 260, "messageMargin": 45, "noteMargin": 15, "wrap": false}}}%%
 sequenceDiagram
-  autonumber
-  actor U as 使用者（老師或學生）
-  participant FE as 前端網頁
-  participant API as FastAPI 後端
-  participant DB as D1 資料庫
-  U->>FE: 輸入帳號、密碼
+  actor U as User (teacher or student)
+  participant FE as Web page
+  participant API as FastAPI backend
+  participant DB as D1 database
+  U->>FE: Enter username and password
   FE->>API: POST /api/login
-  API->>DB: 依帳號查詢 users
-  DB-->>API: 使用者資料（含密碼雜湊）
-  API->>API: PBKDF2 驗證密碼
-  alt 密碼正確
-    API->>DB: 新增 sessions（隨機 token，14 天到期）
-    API-->>FE: 200 + HttpOnly Cookie
-    FE-->>U: 老師 → 班級管理頁<br/>學生 → 我的紀錄頁
-  else 密碼錯誤
-    API-->>FE: 401
-    FE-->>U: 顯示「帳號或密碼錯誤」
+  API->>DB: Find user by username
+  DB-->>API: User row with password hash
+  Note right of API: Verify password (PBKDF2)
+  alt Password correct
+    API->>DB: Insert session (random token, 14 days)
+    API-->>FE: 200 OK + HttpOnly cookie
+    FE-->>U: Teacher: class list. Student: my records
+  else Password wrong
+    API-->>FE: 401 Unauthorized
+    FE-->>U: Show "Wrong username or password"
   end
 ```
 
-## 5. 循序圖：老師點名、學生查看
+## 5. Sequence diagram: teacher takes attendance
 
 ```mermaid
+%%{init: {"sequence": {"actorMargin": 230, "width": 200, "noteWidth": 260, "messageMargin": 45, "noteMargin": 15, "wrap": false}}}%%
 sequenceDiagram
-  autonumber
-  actor T as 老師
-  actor S as 學生
-  participant FE as 前端網頁
-  participant API as FastAPI 後端
-  participant DB as D1 資料庫
-  T->>FE: 選班級、選日期
-  FE->>API: GET /api/classes/{id}/attendance?date=…
-  API->>API: 檢查 Cookie：必須是老師
-  API->>DB: 查班上學生 + 當天點名紀錄
-  DB-->>API: 名單
-  API-->>FE: 名單（未點名者預設出席）
-  T->>FE: 標記出席 / 遲到 / 缺席 / 請假，按儲存
-  FE->>API: PUT /api/classes/{id}/attendance
-  API->>DB: 寫入 attendance（同一天重複儲存會覆蓋）
-  API-->>FE: 儲存成功
-  Note over S,DB: 之後學生登入查看
-  S->>FE: 打開「我的紀錄」
+  actor T as Teacher
+  participant FE as Web page
+  participant API as FastAPI backend
+  participant DB as D1 database
+  T->>FE: Pick class and date
+  FE->>API: GET attendance for class and date
+  Note right of API: Check cookie: must be teacher
+  API->>DB: Students in class + records for that date
+  DB-->>API: Rows
+  API-->>FE: List (unmarked students default to present)
+  T->>FE: Mark each student, click Save
+  FE->>API: PUT attendance for class and date
+  API->>DB: Upsert attendance rows
+  API-->>FE: Saved
+```
+
+## 6. Sequence diagram: student views own records
+
+```mermaid
+%%{init: {"sequence": {"actorMargin": 230, "width": 200, "noteWidth": 260, "messageMargin": 45, "noteMargin": 15, "wrap": false}}}%%
+sequenceDiagram
+  actor S as Student
+  participant FE as Web page
+  participant API as FastAPI backend
+  participant DB as D1 database
+  S->>FE: Open "My records"
   FE->>API: GET /api/my/classes
-  API->>DB: 只查這位學生自己的紀錄
-  API-->>FE: 出缺勤 + 作業繳交狀況
+  Note right of API: Check cookie: must be this student
+  API->>DB: Only this student's classes, attendance, homework
+  DB-->>API: Rows
+  API-->>FE: Attendance + homework status
+  FE-->>S: Show records by class
 ```
 
