@@ -43,17 +43,28 @@ class D1Database:
         return stmt
 
     @staticmethod
-    def _row(js_row):
-        js_row = _clean(js_row)
-        if js_row is None:
+    def _row(row):
+        """Turn one D1 row into a dict. Newer runtimes already return Python
+        dicts; older ones return JavaScript objects."""
+        row = _clean(row)
+        if row is None:
             return None
+        if isinstance(row, dict):
+            return {k: _clean(v) for k, v in row.items()}
         from js import Object  # type: ignore
 
-        return {k: _clean(v) for k, v in Object.entries(js_row).to_py()}
+        return {k: _clean(v) for k, v in Object.entries(row).to_py()}
+
+    @staticmethod
+    def _results(result):
+        if isinstance(result, dict):
+            return result.get("results") or []
+        rows = result.results
+        return rows if isinstance(rows, list) else list(rows)
 
     async def all(self, sql, *params):
         result = await self._stmt(sql, params).all()
-        return [self._row(r) for r in result.results]
+        return [self._row(r) for r in self._results(result)]
 
     async def first(self, sql, *params):
         return self._row(await self._stmt(sql, params).first())

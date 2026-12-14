@@ -283,3 +283,45 @@ def test_all_routes_and_dependencies_are_async():
         if isinstance(route, APIRoute):
             assert inspect.iscoroutinefunction(route.endpoint), f"{route.path} must be async"
             walk(route.dependant, route.path)
+
+
+def test_d1_adapter_accepts_python_dict_rows():
+    """Cloudflare's Python runtime returns D1 rows as Python dicts."""
+    import asyncio
+
+    from db import D1Database
+
+    class FakeStatement:
+        def __init__(self, rows):
+            self.rows = rows
+            self.bound = ()
+
+        def bind(self, *params):
+            self.bound = params
+            return self
+
+        async def all(self):
+            return {"results": self.rows, "success": True}
+
+        async def first(self):
+            return self.rows[0] if self.rows else None
+
+        async def run(self):
+            return {"success": True}
+
+    class FakeBinding:
+        def __init__(self, rows):
+            self.rows = rows
+
+        def prepare(self, sql):
+            return FakeStatement(self.rows)
+
+    async def check():
+        db = D1Database(FakeBinding([{"n": 0}, {"n": 5}]))
+        assert await db.first("SELECT COUNT(*) AS n FROM users") == {"n": 0}
+        assert await db.all("SELECT n FROM t WHERE x = ?", 1) == [{"n": 0}, {"n": 5}]
+        assert await db.first("SELECT 1", 1) is not None
+        assert await D1Database(FakeBinding([])).first("SELECT 1") is None
+        await db.run("DELETE FROM t")
+
+    asyncio.run(check())
