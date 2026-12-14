@@ -12,14 +12,12 @@
     "run_worker_first": ["/api/*"]
   },
 
-  // D1 database. Create it once with:
-  //   npx wrangler d1 create student-track
-  // then paste the printed database_id below.
+  // D1 database (region: APAC). The id is not a secret; it only works with your Cloudflare token.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "student-track",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "de93bddd-9780-4343-97d2-42807efe085c",
       "migrations_dir": "migrations"
     }
   ],

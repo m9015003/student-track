@@ -38,20 +38,21 @@ Run the tests:
 uv run --no-project --with "fastapi<0.142" --with httpx --with pytest python -m pytest -q -o pythonpath=src tests
 ```
 
-## Deploy to Cloudflare (one-time setup)
+## Deploy to Cloudflare
 
-1. **Create the database.** In the Cloudflare dashboard, open *Storage & Databases > D1*,
-   create a database named `student-track`, and copy its **Database ID**.
-2. **Create an API token.** In *My Profile > API Tokens*, create a token with these permissions:
-   *Workers Scripts: Edit*, *D1: Edit*, *Account Settings: Read*. Copy the token.
-3. **Find your Account ID** on the right side of the Cloudflare dashboard home page.
-4. **Add GitHub secrets.** In this repo: *Settings > Secrets and variables > Actions > New repository secret*.
-   Add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `D1_DATABASE_ID`.
-5. **Push to `main`.** GitHub Actions runs the tests, creates the tables, and deploys.
-   The site will be at `https://student-track.<your-subdomain>.workers.dev`.
-6. **Set the setup code.** In Cloudflare: *Workers & Pages > student-track > Settings >
-   Variables and Secrets*, add a **Secret** named `SETUP_CODE` with a value only you know.
-   Open the site and use it to create the first teacher account. After that the setup page is gone.
+Already set up: the D1 database `student-track` (region APAC, id in `wrangler.jsonc`) and its tables.
+Every push to `main` runs the tests, applies new files in `migrations/`, and deploys.
+
+GitHub needs two repository secrets (*Settings > Secrets and variables > Actions*):
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with *Workers Scripts: Edit*, *D1: Edit*, *Account Settings: Read*
+- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID
+
+The site is at `https://student-track.m9015003.workers.dev`.
+
+First teacher account: in Cloudflare, *Workers & Pages > student-track > Settings > Variables and Secrets*,
+add a **Secret** named `SETUP_CODE`, then open the site and enter that code on the setup page.
+After the first teacher exists, the setup page no longer works.
 
 ## Notes
 
